@@ -80,16 +80,15 @@ export function HeroSection({ onBookDate }: HeroSectionProps) {
       id="hero"
       className="relative min-h-[100svh] bg-[#121212] text-[#F6F1E7] overflow-hidden flex items-end lg:items-center pt-24 pb-20 sm:pb-14 lg:py-24"
     >
-      {/* Full-bleed responsive mosaic of real event photographs */}
+      {/* Full-bleed responsive mosaic of dedicated real event photographs */}
       <div
-        aria-hidden="true"
         className="absolute inset-0 max-w-[1600px] mx-auto px-3 sm:px-6 pt-20 pb-8 grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 pointer-events-none select-none opacity-80 lg:opacity-90"
       >
         {/* Left/Background secondary celebration shot */}
         <div className="hero-photo-tile hero-parallax-slow hidden lg:block lg:col-span-3 lg:row-span-2 self-end h-[58%] rounded-xl overflow-hidden border border-white/10">
           <PictureMedia
             imageFile={HERO_COLLAGE_FILES.eveningCouple}
-            alt="Evening celebration portrait under illuminated palms"
+            alt="Evening wedding proposal couple silhouetted beneath illuminated palms at destination celebration in Goa"
             sizes="25vw"
             className="w-full h-full"
           />
@@ -99,28 +98,28 @@ export function HeroSection({ onBookDate }: HeroSectionProps) {
         <div className="hero-lcp-tile hero-parallax-fast col-span-2 lg:col-span-6 lg:col-start-6 h-[44vh] sm:h-[52vh] lg:h-[60vh] self-start rounded-xl overflow-hidden border border-white/10">
           <PictureMedia
             imageFile={HERO_COLLAGE_FILES.primaryBooth}
-            alt="Guests cheering around Palvit Selfie Photo Booth with studio LED light tubes"
+            alt="Friends posing with tiara, floral garlands, and party sunglasses inside Palvit studio photo booth rental"
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="w-full h-full"
           />
         </div>
 
-        {/* Bottom right Magic Mirror */}
+        {/* Bottom right party group */}
         <div className="hero-photo-tile hero-parallax-slow col-span-1 lg:col-span-3 lg:col-start-10 self-end h-[28vh] lg:h-[44vh] rounded-xl overflow-hidden border border-white/10">
           <PictureMedia
-            imageFile={HERO_COLLAGE_FILES.magicMirror}
-            alt="Magic Mirror interactive photo booth touchscreen"
+            imageFile={HERO_COLLAGE_FILES.partyGroup}
+            alt="Group of guests smiling with oversized party props before gold balloon backdrop at Pune celebration"
             sizes="(max-width: 1024px) 50vw, 25vw"
             className="w-full h-full"
           />
         </div>
 
-        {/* Lower strip / light-painting accents */}
+        {/* Lower custom-branded strip sample */}
         <div className="hero-photo-tile hero-parallax-fast col-span-1 lg:col-span-3 lg:col-start-7 self-end h-[26vh] lg:h-[30vh] rounded-xl overflow-hidden border border-white/10">
           <PictureMedia
-            imageFile={HERO_COLLAGE_FILES.lightPainting}
-            alt="Neon pink Light Painting photo booth portrait"
+            imageFile={HERO_COLLAGE_FILES.partyStrip}
+            alt="Custom-branded GIA Alumni Collective 3-pose printed photo booth strip from Mumbai corporate gathering"
             sizes="(max-width: 1024px) 50vw, 25vw"
             className="w-full h-full"
           />

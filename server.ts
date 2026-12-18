@@ -11,26 +11,6 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json({ limit: '512kb' }));
-
-interface BookingEnquiry {
-  referenceId: string;
-  createdAt: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  email: string;
-  eventDate: string;
-  eventTime: string;
-  durationHours: string;
-  city: string;
-  eventType: string;
-  serviceInterest: string;
-  message: string;
-}
-
-const enquiries: BookingEnquiry[] = [];
-
 // SEO 301 Redirects preserving legacy WordPress URLs onto the single-page anchors
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/about-us': '/#why-us',
@@ -63,87 +43,6 @@ app.use((req, res, next) => {
     return;
   }
   next();
-});
-
-app.get('/robots.txt', (req, res) => {
-  const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
-  res.type('text/plain').send(
-    `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl.replace(/\/$/, '')}/sitemap.xml\n`,
-  );
-});
-
-app.get('/sitemap.xml', (req, res) => {
-  const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const today = new Date().toISOString().split('T')[0];
-
-  const urls = `  <url>
-    <loc>${baseUrl}/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>`;
-
-  res.type('application/xml').send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`,
-  );
-});
-
-app.post('/api/bookings', (req, res) => {
-  const {
-    firstName,
-    lastName,
-    phone,
-    email,
-    eventDate,
-    eventTime,
-    durationHours,
-    city,
-    eventType,
-    serviceInterest,
-    message,
-  } = req.body ?? {};
-
-  if (!firstName || typeof firstName !== 'string' || firstName.trim().length < 2) {
-    res.status(400).json({ error: 'Please enter your first name.' });
-    return;
-  }
-
-  const digits = String(phone || '').replace(/\D/g, '');
-  if (digits.length < 10) {
-    res.status(400).json({ error: 'Please enter a valid 10-digit phone or WhatsApp number.' });
-    return;
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!email || !emailRegex.test(String(email).trim())) {
-    res.status(400).json({ error: 'Please enter a valid email address.' });
-    return;
-  }
-
-  if (!eventDate) {
-    res.status(400).json({ error: 'Please choose your event date.' });
-    return;
-  }
-
-  const referenceId = `PPB-${new Date().getFullYear()}-${String(101 + enquiries.length)}`;
-  const record: BookingEnquiry = {
-    referenceId,
-    createdAt: new Date().toISOString(),
-    firstName: firstName.trim(),
-    lastName: String(lastName || '').trim(),
-    phone: String(phone).trim(),
-    email: String(email).trim(),
-    eventDate: String(eventDate),
-    eventTime: String(eventTime || 'Evening'),
-    durationHours: String(durationHours || '4 Hours'),
-    city: String(city || 'Mumbai'),
-    eventType: String(eventType || 'Wedding'),
-    serviceInterest: String(serviceInterest || '360 Degree Video Booth'),
-    message: String(message || '').trim().slice(0, 400),
-  };
-
-  enquiries.push(record);
-  res.status(201).json({ enquiry: record });
 });
 
 async function startServer() {

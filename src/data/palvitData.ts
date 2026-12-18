@@ -1,18 +1,42 @@
 export interface ServiceItem {
   id: string;
+  anchorId?: string;
   name: string;
+  bookingValue: string;
   category: 'photo-print' | 'motion-video' | 'interactive-craft';
   categoryLabel: string;
   shortDescription: string;
   imageFile: string;
+  directSrc?: string;
   imageAlt: string;
+  motionBadge?: string;
+  hasStripGallery?: boolean;
+}
+
+export type StripCategory =
+  | 'Weddings & Sangeet'
+  | 'Corporate & Activations'
+  | 'Birthdays'
+  | 'VIP & Red Carpet';
+
+export interface PhotoStripItem {
+  id: string;
+  src: string;
+  title: string;
+  specLabel: string;
+  categories: StripCategory[];
+  featured: boolean;
+  editorialFlatlay?: boolean;
+  vipSample?: boolean;
+  caption: string;
+  alt: string;
 }
 
 export interface GalleryPhoto {
   id: string;
   imageFile: string;
   alt: string;
-  category: 'Photo Booths & Strips' | 'Weddings & Portraits' | 'Celebrations & Corporate';
+  category: 'Printed Keepsakes & Stage' | 'Weddings & Portraits';
   caption: string;
 }
 
@@ -33,7 +57,9 @@ export const BUSINESS_INFO = {
   whatsappNumber: '919970846767',
   email: 'palvitarts@gmail.com',
   instagramHandle: '@palvit_photobooth',
-  instagramUrl: 'https://www.instagram.com/palvit_photobooth/',
+  instagramUrl: 'https://instagram.com/palvit_photobooth?igshid=8bm5ny3sivsd',
+  instagramReelUrl:
+    'https://www.instagram.com/reel/DOIL9MTguWy/?igsh=MXZ0aGFpY2dvc2JhNQ==',
   address:
     'Nirvana Beyond by Diamond Nexus Properties, E-Wing, Flat No – 406, Kiwale Rd, Kiwale, Ravet, Pimpri-Chinchwad, Maharashtra 412101',
 };
@@ -47,100 +73,283 @@ export const MARQUEE_EVENTS = [
   'Brand Activations',
 ];
 
+/**
+ * Hero Collage uses 4 dedicated celebration photos (never duplicated in Services or Gallery).
+ */
 export const HERO_COLLAGE_FILES = {
-  primaryBooth: 'event-gallery-6.jpg',
-  magicMirror: 'magic-mirror.jpg',
+  primaryBooth: 'event-gallery-11.jpg',
   eveningCouple: 'event-strip-6.jpeg',
-  lightPainting: 'light-painting.jpg',
+  partyGroup: 'event-3.jpg',
   partyStrip: 'event-hero-1.jpg',
 };
 
+/**
+ * All 10 curated Photo Strip keepsakes uploaded by Palvit Photobooth (/assets/strips/strip-01..10.jpeg).
+ * Accessible inside the Strip Photo Booth 10-photo modal drawer when visitors click Strip Photo Booth.
+ */
+export const PHOTO_STRIPS: PhotoStripItem[] = [
+  {
+    id: 'strip-01',
+    src: '/assets/strips/strip-01.jpeg',
+    title: 'Studio Flash Dual-Strip · Metallic Backdrop',
+    specLabel: '4-Pose 2×6 Matte Black Frame',
+    categories: ['Weddings & Sangeet'],
+    featured: true,
+    editorialFlatlay: true,
+    caption:
+      'Overhead studio camera pairing sharp 4-pose black-bordered strips against shimmer silver tinsel.',
+    alt: 'Two custom 4-pose black-bordered wedding photo strips displayed beside a Sony Alpha camera on shimmering silver tinsel backdrop by Palvit Photobooth',
+  },
+  {
+    id: 'strip-02',
+    src: '/assets/strips/strip-02.jpeg',
+    title: 'Deeya & Mihir · Sangeet Edition',
+    specLabel: '3-Pose Emerald Border & Monogram',
+    categories: ['Weddings & Sangeet'],
+    featured: true,
+    editorialFlatlay: true,
+    caption:
+      'Custom forest-green border matched to wedding stationery with bespoke serif couple typography and event date.',
+    alt: 'Three custom forest-green 3-pose wedding photo booth strips monogrammed Deeya & Mihir 06.11.2025 fanned on warm satin fabric',
+  },
+  {
+    id: 'strip-03',
+    src: '/assets/strips/strip-03.jpeg',
+    title: 'Google · 80s Magic Theme Night',
+    specLabel: '3-Pose Dual-Strip Brand Footer',
+    categories: ['Corporate & Activations'],
+    featured: false,
+    caption:
+      'Balanced studio lighting for large friend & team groups paired with custom campaign border artwork.',
+    alt: 'Google 80s Magic corporate party dual 2x6 photo booth strip with burgundy starry border and retro cinema clapperboard footer',
+  },
+  {
+    id: 'strip-04',
+    src: '/assets/strips/strip-04.jpeg',
+    title: 'ET Edge Consumer Brands 2026',
+    specLabel: '3-Pose Navy & Gold Activation Strip',
+    categories: ['Corporate & Activations'],
+    featured: false,
+    caption:
+      'High-contrast award gala step-and-repeat setup with gold corner detailing and event partner emblem.',
+    alt: 'ET Edge Best Seller Consumer Brands 2026 navy and gold dual corporate activation photo strip captured in Mumbai',
+  },
+  {
+    id: 'strip-05',
+    src: '/assets/strips/strip-05.jpeg',
+    title: 'Microsoft IDC · Family Day 2023',
+    specLabel: '4-Pose Film-Perforation Layout',
+    categories: ['Corporate & Activations'],
+    featured: false,
+    caption:
+      'Cobalt film-perforation border designed for brisk family-day guest queues and instant multi-copy keepsake prints.',
+    alt: 'Microsoft IDC Bring Your Family to Work 2023 cobalt blue film-perforation dual photo booth strip by Palvit Photobooth',
+  },
+  {
+    id: 'strip-06',
+    src: '/assets/strips/strip-06.jpeg',
+    title: 'Private 3rd Birthday · Custom Backdrop',
+    specLabel: '3-Pose Themed Border & Celebration',
+    categories: ['Birthdays', 'VIP & Red Carpet'],
+    featured: false,
+    vipSample: true,
+    caption:
+      'Gentle diffused key lighting paired with playful illustrated backdrop artwork and bold milestone typography.',
+    alt: 'Custom 3rd birthday party 3-pose dual photo booth strip featuring illustrated celebration backdrop and crisp studio lighting',
+  },
+  {
+    id: 'strip-07',
+    src: '/assets/strips/strip-07.jpeg',
+    title: 'Custom Event Strips & Red Carpet Moments — Mumbai',
+    specLabel: '3-Pose Espresso Border · Mumbai Showcase',
+    categories: ['VIP & Red Carpet'],
+    featured: true,
+    editorialFlatlay: true,
+    vipSample: true,
+    caption:
+      'Warm espresso border craftsmanship, flattering red-carpet strobe lighting, and custom city date stamp.',
+    alt: 'Two espresso-bordered 3-pose VIP event photo strips stamped June 7th 2024 Mumbai India photographed by Palvit Photobooth',
+  },
+  {
+    id: 'strip-08',
+    src: '/assets/strips/strip-08.jpeg',
+    title: 'Bespoke Botanical Frame · Red Carpet',
+    specLabel: '3-Pose Illustrated Dual-Strip Seal',
+    categories: ['VIP & Red Carpet'],
+    featured: false,
+    vipSample: true,
+    caption:
+      'Custom dark tropical frame illustration and warm studio illumination tailored for intimate evening celebrations.',
+    alt: 'Private celebration red carpet dual photo booth strip framed with bespoke dark botanical border artwork dated 28.03.2026',
+  },
+  {
+    id: 'strip-09',
+    src: '/assets/strips/strip-09.jpeg',
+    title: 'Milestone 19th · Gold Foil & Balloons',
+    specLabel: '3-Pose White Film Perforation',
+    categories: ['Birthdays'],
+    featured: false,
+    caption:
+      'Clean white perforated film border balancing warm flash reflections across shimmer gold foil curtains.',
+    alt: 'Milestone 19th birthday friends celebration dual photo booth strip framed against gold tinsel and heart balloons',
+  },
+  {
+    id: 'strip-10',
+    src: '/assets/strips/strip-10.jpeg',
+    title: 'Minimalist Studio Portrait · 19th Edition',
+    specLabel: '3-Pose Dark-Backdrop Contrast Print',
+    categories: ['Birthdays'],
+    featured: false,
+    caption:
+      'Crisp studio softbox exposure against a charcoal drape paired with understated monogram typography.',
+    alt: 'Minimalist dark-backdrop studio birthday dual photo booth strip of two friends with clean white film borders',
+  },
+];
+
+export const CUSTOM_STRIP_SPECS = [
+  {
+    title: 'Custom Borders & Frames',
+    detail: 'Colors, foil-style patterns, and layouts matched to wedding cards or campaign palettes.',
+  },
+  {
+    title: 'Dates & Monograms',
+    detail: 'Bespoke couple initials, milestone names, event dates, and city stamps on every strip.',
+  },
+  {
+    title: 'Instant Lab-Grade Prints',
+    detail: 'Smudge-proof 2×6 double strips printed in under 12 seconds with matte or gloss finish.',
+  },
+  {
+    title: 'Corporate Branding Overlays',
+    detail: 'Dedicated partner crests, hashtags, and QR digital sharing tailored for activations.',
+  },
+];
+
+/**
+ * Unified 9-booth column grid (3x3 desktop): Strip Photo Booth (with clickable 10-photo modal gallery),
+ * 360° Photo Booth, Selfie Photo Booth, Magic Mirror, GIF Booth, Light Painting,
+ * Word Cloud Photo Booth, HashTag Photo Booth, and Digital Caricature.
+ */
 export const SERVICES: ServiceItem[] = [
   {
+    id: 'strip-photo-booth',
+    anchorId: 'booth-photo-strips',
+    name: 'Strip Photo Booth',
+    bookingValue: 'Strip Photo Booth',
+    category: 'photo-print',
+    categoryLabel: 'Photo & Print · 10 Real Samples',
+    shortDescription:
+      'Instant 2×6 vertical photo strips with custom monograms, dates, corporate borders, and studio lighting. Click to browse all 10 strip samples.',
+    imageFile: 'strip-01.jpeg',
+    directSrc: '/assets/strips/strip-01.jpeg',
+    imageAlt:
+      'Two custom 4-pose black-bordered wedding photo strips displayed beside a full-frame camera on silver tinsel backdrop by Palvit Strip Photo Booth',
+    hasStripGallery: true,
+  },
+  {
+    id: '360-photo-booth',
+    anchorId: 'booth-360',
+    name: '360° Photo Booth',
+    bookingValue: '360 Degree Video Booth',
+    category: 'motion-video',
+    categoryLabel: '360° & Motion',
+    shortDescription:
+      'Motorized 360° orbital platform with studio LED tubes capturing slow-motion hero clips, confetti energy, and branded music reels.',
+    imageFile: 'event-gallery-6.jpg',
+    imageAlt:
+      'Guests celebrating inside illuminated LED tube stage lighting at Palvit 360 Photo Booth setup',
+    motionBadge: '360° Slow-Mo · LED Ring',
+  },
+  {
     id: 'selfie-photo-booth',
+    anchorId: 'booth-selfie',
     name: 'Selfie Photo Booth',
+    bookingValue: 'Selfie Photo Booth',
     category: 'photo-print',
     categoryLabel: 'Photo & Print',
     shortDescription:
-      'Open-air studio-lit selfie station with custom multi-pose print templates, themed party props, and instant digital sharing.',
+      'Open-air studio-lit DSLR selfie kiosk with multi-pose print templates, party props, and instant digital sharing for big groups.',
     imageFile: 'selfie-booth.jpeg',
-    imageAlt: 'Baby Shower custom 4-pose photo strip print created at Palvit Selfie Photo Booth',
+    imageAlt:
+      'Custom 4-pose Baby Shower photo booth template printed on site by Palvit Selfie Photo Booth in Mumbai and Pune',
   },
   {
     id: 'magic-mirror',
-    name: 'Magic Mirror',
+    anchorId: 'booth-magic-mirror',
+    name: 'Magic Mirror Photo Booth',
+    bookingValue: 'Magic Mirror',
     category: 'photo-print',
     categoryLabel: 'Photo & Print',
     shortDescription:
-      'Full-length interactive touchscreen mirror guiding guests with animations, on-screen signing, and instant prints.',
+      'Full-length illuminated touchscreen mirror guiding guests with interactive animations, fingertip signing, and instant glossy prints.',
     imageFile: 'magic-mirror.jpg',
-    imageAlt: 'Guest interacting with the illuminated touchscreen Magic Mirror photo booth by Palvit Photobooth',
+    imageAlt:
+      'Guest interacting with illuminated touchscreen Magic Mirror Photo Booth rental for weddings and corporate parties',
   },
   {
     id: 'gif-booth',
     name: 'GIF Booth',
+    bookingValue: 'GIF Booth',
     category: 'motion-video',
     categoryLabel: '360° & Motion',
     shortDescription:
-      'Rapid-burst animated GIF capture with party props and custom graphics ready for instant sharing.',
+      'Rapid-burst animated GIF capture with oversized party props and custom overlays ready for instant social sharing.',
     imageFile: 'gif-photo-booth.gif',
-    imageAlt: 'Animated GIF burst session with oversized party sunglasses and props at Palvit GIF Booth',
-  },
-  {
-    id: 'boomerang-booth',
-    name: 'Boomerang Booth',
-    category: 'motion-video',
-    categoryLabel: '360° & Motion',
-    shortDescription:
-      'Looping forward-and-reverse video clips built for energetic prop tosses, confetti moments, and story sharing.',
-    imageFile: 'event-gallery-6.jpg',
-    imageAlt: 'Guests celebrating around Palvit Photobooth ring-lit Boomerang setup with studio LED light tubes',
+    imageAlt:
+      'Animated GIF Photo Booth burst sequence featuring guests wearing oversized sunglasses and fun party props',
   },
   {
     id: 'light-painting',
     name: 'Light Painting',
+    bookingValue: 'Light Painting',
     category: 'interactive-craft',
     categoryLabel: 'Interactive & Craft',
     shortDescription:
-      'Dark-enclosure long-exposure photography where guests draw glowing light trails and shapes live in frame.',
+      'Dark-enclosure long-exposure photography where guests draw glowing light trails and luminous shapes live inside the frame.',
     imageFile: 'light-painting.jpg',
-    imageAlt: 'Guest smiling inside pink neon light trail at Palvit Light Painting Photo Booth',
+    imageAlt:
+      'Guest smiling inside glowing pink neon light trail at Palvit Light Painting Photo Booth experience',
   },
   {
     id: 'word-cloud-photo-booth',
     name: 'Word Cloud Photo Booth',
+    bookingValue: 'Word Cloud Photo Booth',
     category: 'interactive-craft',
     categoryLabel: 'Interactive & Craft',
     shortDescription:
-      'Transforms guest portraits into expressive typographic word-cloud artwork built around meaningful keywords.',
+      'Transforms guest portraits into expressive typographic word-cloud artwork built around meaningful wedding or brand keywords.',
     imageFile: 'word-cloud-booth.png',
-    imageAlt: 'Side-by-side portrait and typographic word-cloud print sample by Palvit Photobooth',
+    imageAlt:
+      'Side-by-side portrait and custom typographic Word Cloud Photo Booth keepsake print by Palvit Photobooth',
   },
   {
     id: 'hashtag-photo-booth',
     name: 'HashTag Photo Booth',
+    bookingValue: 'HashTag Photo Booth',
     category: 'photo-print',
     categoryLabel: 'Photo & Print',
     shortDescription:
-      'Turns event social hashtags into instant printed keepsakes and live photo feeds during weddings and launches.',
+      'Turns event social hashtags into instant printed keepsakes and live photo feeds during weddings, sangeets, and launches.',
     imageFile: 'hashtag-booth.jpg',
-    imageAlt: 'Custom HashTag photo booth prop kit created for celebration social sharing',
+    imageAlt:
+      'Custom HashTag Photo Booth prop signs kit for wedding, graduation, and brand activation social sharing',
   },
   {
     id: 'digital-caricature',
     name: 'Digital Caricature',
+    bookingValue: 'Digital Caricature',
     category: 'interactive-craft',
     categoryLabel: 'Interactive & Craft',
     shortDescription:
-      'Live digital portrait illustration station with mirrored screen display and instant branded souvenir prints.',
+      'Live digital portrait illustration station with mirrored screen display and instant branded guest souvenir prints.',
     imageFile: 'digital-caricature.jpg',
-    imageAlt: 'Live Digital Caricature artist drawing couple portraits on display easel at event',
+    imageAlt:
+      'Live Digital Caricature artist drawing couple portraits on display monitor easel at wedding reception',
   },
 ];
 
 export const CUSTOM_BOOTH_REQUESTS = [
-  '360 Degree Video Booth',
-  'Strip Photo Booth',
+  'Boomerang Booth',
   'Virtual Photo Booth',
   'Digital Mosaic',
   'Live Streaming of Events',
@@ -153,166 +362,100 @@ export const CUSTOM_BOOTH_REQUESTS = [
   'VR Games on Rent',
 ];
 
+/**
+ * Animated Masonry Gallery renders the 13 unique unretouched celebration photos
+ * (zero overlap with Hero, Services grid, or the 10-photo Strip Modal).
+ */
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'g1',
-    imageFile: 'event-gallery-6.jpg',
-    alt: 'Guests cheering around ring-lit booth setup with vertical studio LED light tubes',
-    category: 'Photo Booths & Strips',
-    caption: 'LED Ring-Lit Party Booth · Celebration Energy',
-  },
-  {
-    id: 'g2',
-    imageFile: 'magic-mirror.jpg',
-    alt: 'Guest touching illuminated interactive Magic Mirror Photo Booth frame',
-    category: 'Photo Booths & Strips',
-    caption: 'Magic Mirror Interactive Touchscreen Booth',
-  },
-  {
-    id: 'g3',
-    imageFile: 'event-strip-6.jpeg',
-    alt: 'Evening outdoor couple engagement moment under palm arch with warm rim lighting',
-    category: 'Weddings & Portraits',
-    caption: 'Evening Engagement Portrait Under Palms',
-  },
-  {
-    id: 'g4',
-    imageFile: 'light-painting.jpg',
-    alt: 'Long-exposure Light Painting Photo Booth portrait with pink neon trails',
-    category: 'Photo Booths & Strips',
-    caption: 'Light Painting Long-Exposure Session',
-  },
-  {
-    id: 'g5',
-    imageFile: 'event-hero-1.jpg',
-    alt: 'GIA Alumni Collective custom branded 3-pose printed photo strip layout',
-    category: 'Celebrations & Corporate',
-    caption: 'GIA Alumni Collective · Custom Printed Strip',
-  },
-  {
-    id: 'g6',
-    imageFile: 'event-gallery-10.jpg',
-    alt: 'High-contrast monochrome architectural hallway portrait',
-    category: 'Weddings & Portraits',
-    caption: 'Architectural Monochrome Portrait',
-  },
-  {
-    id: 'g7',
-    imageFile: 'digital-caricature.jpg',
-    alt: 'Live digital caricature illustrator drawing event guests with easel monitor',
-    category: 'Photo Booths & Strips',
-    caption: 'Live Digital Caricature Artist Station',
-  },
-  {
-    id: 'g8',
     imageFile: 'event-2.jpg',
-    alt: 'Delfingen Foundation 10 Years Anniversary corporate photo strip print with fun glasses props',
-    category: 'Celebrations & Corporate',
+    alt: 'Delfingen Foundation 10 Years Anniversary branded corporate event photo strip with novelty glasses props',
+    category: 'Printed Keepsakes & Stage',
     caption: 'Delfingen Foundation · Branded Corporate Strip',
   },
   {
-    id: 'g9',
-    imageFile: 'event-4.jpg',
-    alt: 'Diwali Milan custom watercolor-framed guest print keepsake',
-    category: 'Celebrations & Corporate',
-    caption: 'Diwali Milan · Custom Digital Frame Print',
-  },
-  {
-    id: 'g10',
+    id: 'g2',
     imageFile: 'event-strip-1.jpeg',
-    alt: 'Golden-hour sunset silhouette portrait of couple lifting against warm orange sky',
+    alt: 'Golden-hour sunset silhouette portrait of wedding couple lifting against warm orange sky in Goa',
     category: 'Weddings & Portraits',
     caption: 'Golden Hour Sunset Couple Silhouette',
   },
   {
-    id: 'g11',
-    imageFile: 'event-gallery-11.jpg',
-    alt: 'Four guests posing with tiara, garlands, and funky glasses in studio booth',
-    category: 'Photo Booths & Strips',
-    caption: 'Studio Backdrop & Prop Session',
+    id: 'g3',
+    imageFile: 'event-4.jpg',
+    alt: 'Diwali Milan custom watercolor-framed guest print keepsake designed by Palvit Photobooth',
+    category: 'Printed Keepsakes & Stage',
+    caption: 'Diwali Milan · Custom Digital Frame Print',
   },
   {
-    id: 'g12',
-    imageFile: 'event-3.jpg',
-    alt: 'Group of friends smiling with teddy bear and party props before gold balloons',
-    category: 'Celebrations & Corporate',
-    caption: 'Balloon Backdrop Group Celebration',
+    id: 'g4',
+    imageFile: 'event-gallery-10.jpg',
+    alt: 'High-contrast monochrome architectural hallway wedding portrait by Palvit Photobooth team',
+    category: 'Weddings & Portraits',
+    caption: 'Architectural Monochrome Portrait',
   },
   {
-    id: 'g13',
-    imageFile: 'selfie-booth.jpeg',
-    alt: 'Baby Shower custom 4-pose family photo print template with playful props',
-    category: 'Photo Booths & Strips',
-    caption: 'Baby Shower · Custom 4-Pose Print Strip',
+    id: 'g5',
+    imageFile: 'event-gallery-12.jpg',
+    alt: 'Digital watercolor caricature portrait keepsake of mother and daughter printed live at event',
+    category: 'Printed Keepsakes & Stage',
+    caption: 'Watercolor Digital Portrait Keepsake',
   },
   {
-    id: 'g14',
+    id: 'g6',
     imageFile: 'event-strip-3.jpeg',
-    alt: 'Live stage celebrity guest appearance captured under blue stage truss lights',
-    category: 'Celebrations & Corporate',
+    alt: 'Live stage performer captured under blue spotlights at campus and corporate gala',
+    category: 'Printed Keepsakes & Stage',
     caption: 'Live Stage & Campus Event Coverage',
   },
   {
-    id: 'g15',
-    imageFile: 'event-gallery-8.jpg',
-    alt: 'Children gathered around colourful seventh birthday cake at celebration',
-    category: 'Celebrations & Corporate',
-    caption: 'Milestone Birthday Celebration Coverage',
-  },
-  {
-    id: 'g16',
+    id: 'g7',
     imageFile: 'event-strip-5.jpeg',
-    alt: 'Couple sitting under warm sunlit park trees during pre-wedding portrait session',
+    alt: 'Couple smiling under warm sunlit garden trees during pre-wedding celebration session in Pune',
     category: 'Weddings & Portraits',
     caption: 'Sunlit Garden Couple Session',
   },
   {
-    id: 'g17',
-    imageFile: 'hashtag-booth.jpg',
-    alt: 'Graduation Photo Booth Hashtag prop signs arranged for instant social tagging',
-    category: 'Photo Booths & Strips',
-    caption: 'Graduation HashTag Booth Prop Kit',
+    id: 'g8',
+    imageFile: 'event-gallery-8.jpg',
+    alt: 'Children gathered around colourful seventh birthday cake photographed during family celebration',
+    category: 'Printed Keepsakes & Stage',
+    caption: 'Milestone Birthday Party Celebration',
   },
   {
-    id: 'g18',
+    id: 'g9',
     imageFile: 'event-strip-2.jpeg',
-    alt: 'Twilight couple silhouette standing against magenta dusk horizon',
+    alt: 'Twilight couple silhouette portrait standing against magenta dusk sky at destination wedding',
     category: 'Weddings & Portraits',
     caption: 'Twilight Horizon Couple Portrait',
   },
   {
-    id: 'g19',
-    imageFile: 'event-gallery-12.jpg',
-    alt: 'Digital watercolor caricature portrait illustration keepsake of mother and daughter',
-    category: 'Photo Booths & Strips',
-    caption: 'Custom Watercolor Digital Caricature Output',
-  },
-  {
-    id: 'g20',
+    id: 'g10',
     imageFile: 'event-strip-4.jpeg',
-    alt: 'Celebrity performer smiling under vibrant concert stage lighting',
-    category: 'Celebrations & Corporate',
+    alt: 'Evening concert stage performer captured under vibrant spotlights at Mumbai live event',
+    category: 'Printed Keepsakes & Stage',
     caption: 'Evening Concert Stage Coverage',
   },
   {
-    id: 'g21',
+    id: 'g11',
     imageFile: 'event-gallery-7.jpg',
-    alt: 'Natural light outdoor lifestyle portrait framed along tree-lined walkway',
+    alt: 'Natural light outdoor editorial portrait framed along tree-lined garden walkway',
     category: 'Weddings & Portraits',
     caption: 'Outdoor Natural-Light Portrait',
   },
   {
-    id: 'g22',
+    id: 'g12',
     imageFile: 'event-gallery-5.jpg',
-    alt: 'Guest signing ceremonial guestbook beside marigold backdrop garlands',
-    category: 'Celebrations & Corporate',
-    caption: 'Traditional Ceremony Guestbook Coverage',
+    alt: 'Wedding guest signing ceremonial guestbook beside traditional orange marigold garlands',
+    category: 'Printed Keepsakes & Stage',
+    caption: 'Traditional Ceremony Guestbook Moments',
   },
   {
-    id: 'g23',
+    id: 'g13',
     imageFile: 'event-gallery-9.jpg',
-    alt: 'Smiling guest beside floral bouquet and traditional marigold drapes',
-    category: 'Celebrations & Corporate',
+    alt: 'Smiling celebration guest seated beside floral bouquet and festive marigold drapes',
+    category: 'Printed Keepsakes & Stage',
     caption: 'Ceremony Reception Highlights',
   },
 ];
@@ -323,14 +466,14 @@ export const WHY_CHOOSE_ITEMS: WhyChooseItem[] = [
     key: 'keepsakes',
     title: 'Tangible Keepsakes',
     description:
-      'Every guest leaves with physical photo strips, custom branded prints, watercolor caricatures, or 3D wax hands alongside instant digital copies.',
+      'Every guest leaves with physical photo strips, custom branded prints, watercolor caricatures, or themed keepsakes alongside instant digital copies.',
   },
   {
     number: '02',
     key: 'interactive',
     title: 'Interactive Experiences',
     description:
-      'From touch-interactive Magic Mirrors and neon Light Painting to 360° motion and HashTag prints, booths break the ice across every age group.',
+      'From touch-interactive Magic Mirrors and 360° stages to Photo Strips, GIF bursts, and Light Painting, booths break the ice across every age group.',
   },
   {
     number: '03',

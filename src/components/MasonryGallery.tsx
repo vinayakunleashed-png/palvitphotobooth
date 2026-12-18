@@ -10,9 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 type GalleryFilter =
   | 'All'
-  | 'Photo Booths & Strips'
-  | 'Weddings & Portraits'
-  | 'Celebrations & Corporate';
+  | 'Printed Keepsakes & Stage'
+  | 'Weddings & Portraits';
 
 export function MasonryGallery() {
   const [activeFilter, setActiveFilter] = useState<GalleryFilter>('All');
@@ -130,7 +129,11 @@ export function MasonryGallery() {
       }
     }, grid);
 
-    return () => ctx.revert();
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => {
+      cancelAnimationFrame(rafId);
+      ctx.revert();
+    };
   }, [activeFilter, columnCount]);
 
   // Lightbox entrance transition & keyboard navigation
@@ -189,9 +192,8 @@ export function MasonryGallery() {
 
   const filterOptions: GalleryFilter[] = [
     'All',
-    'Photo Booths & Strips',
+    'Printed Keepsakes & Stage',
     'Weddings & Portraits',
-    'Celebrations & Corporate',
   ];
 
   return (
@@ -365,7 +367,7 @@ export function MasonryGallery() {
             <div className="max-h-[72vh] max-w-full flex items-center justify-center overflow-hidden rounded-xl">
               <img
                 key={activePhoto.id}
-                src={activeMeta ? activeMeta.original : `/images/palvit/${activePhoto.imageFile}`}
+                src={activeMeta ? activeMeta.original : `/images/${activePhoto.imageFile}`}
                 alt={activePhoto.alt}
                 width={activeMeta?.width}
                 height={activeMeta?.height}

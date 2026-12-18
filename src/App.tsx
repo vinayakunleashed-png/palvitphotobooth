@@ -7,9 +7,12 @@ import { BUSINESS_INFO, MARQUEE_EVENTS } from './data/palvitData';
 import { IMAGE_MANIFEST } from './data/imageManifest';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
+import { PhotoStripsGallery } from './components/PhotoStripsGallery';
 import { MasonryGallery } from './components/MasonryGallery';
+import { InstagramReelsSection } from './components/InstagramReelsSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
 import { BookingSection } from './components/BookingSection';
+import { trackEvent, withUtmParams } from './utils/tracking';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,7 +20,9 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [introDone, setIntroDone] = useState(false);
-  const [selectedService, setSelectedService] = useState('Selfie Photo Booth');
+  const [selectedService, setSelectedService] = useState('Strip Photo Booth');
+  const [selectionTimestamp, setSelectionTimestamp] = useState<number>(0);
+  const [stripModalOpen, setStripModalOpen] = useState(false);
 
   const lenisRef = useRef<Lenis | null>(null);
   const introRef = useRef<HTMLDivElement | null>(null);
@@ -96,27 +101,54 @@ export default function App() {
     if (!el) return;
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -64 });
+      lenisRef.current.scrollTo(el, { offset: -72 });
     } else {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const handleSelectServiceForBooking = (serviceName: string) => {
+  const handleNavClick = (id: string) => {
+    if (id === 'photo-strips-modal') {
+      setMobileMenuOpen(false);
+      scrollToTarget('booth-photo-strips');
+      setStripModalOpen(true);
+      return;
+    }
+    scrollToTarget(id);
+  };
+
+  const handleSelectServiceForBooking = (
+    serviceName: string,
+    sourceTrack?: string,
+  ) => {
     setSelectedService(serviceName);
+    setSelectionTimestamp(Date.now());
+    if (sourceTrack) {
+      trackEvent('quote_prefill_selected', {
+        booth: serviceName,
+        label: sourceTrack,
+      });
+    }
     scrollToTarget('contact');
   };
 
   const navLinks = [
-    { label: 'Services', id: 'services' },
+    { label: 'Booths', id: 'services' },
+    { label: 'Photo Strips', id: 'photo-strips-modal' },
     { label: 'Gallery', id: 'gallery' },
-    { label: 'Why Us', id: 'why-us' },
+    { label: 'Reels', id: 'reels' },
     { label: 'Contact', id: 'contact' },
   ];
 
   const floatingWhatsappUrl = `https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=${encodeURIComponent(
     'Hello Palvit Photobooth! I would like to enquire about booking a photo booth.',
   )}`;
+
+  const footerInstagramUrl = withUtmParams(
+    BUSINESS_INFO.instagramUrl,
+    'footer_social',
+    'footer_profile_link',
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F1E7] text-[#121212]">
@@ -129,7 +161,7 @@ export default function App() {
         >
           <div className="intro-logo-mark bg-[#F6F1E7] px-5 py-3 rounded-xl shadow-lg">
             <img
-              src={logoMeta?.webp640 ?? `/images/palvit/${BUSINESS_INFO.logoFile}`}
+              src={logoMeta?.webp640 ?? `/images/${BUSINESS_INFO.logoFile}`}
               alt=""
               width={logoMeta?.width ?? 279}
               height={logoMeta?.height ?? 80}
@@ -139,12 +171,12 @@ export default function App() {
         </div>
       )}
 
-      {/* Sticky Minimal Header: Logo + 4 Anchors + Gold Book Now CTA */}
+      {/* Sticky Minimal Header: Logo + 5 Single-Line Anchors + Gold Book Now CTA */}
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           scrolled || mobileMenuOpen
-            ? 'bg-[#121212]/90 backdrop-blur-md border-b border-white/10'
-            : 'bg-gradient-to-b from-[#121212]/75 to-transparent border-b border-transparent'
+            ? 'bg-[#121212]/92 backdrop-blur-md border-b border-white/10'
+            : 'bg-gradient-to-b from-[#121212]/78 to-transparent border-b border-transparent'
         }`}
       >
         <div className="max-w-[1200px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-8">
@@ -160,7 +192,7 @@ export default function App() {
             className="inline-flex items-center bg-[#F6F1E7] px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A25B]"
           >
             <img
-              src={logoMeta?.webp640 ?? `/images/palvit/${BUSINESS_INFO.logoFile}`}
+              src={logoMeta?.webp640 ?? `/images/${BUSINESS_INFO.logoFile}`}
               alt="Palvit Photobooth logo"
               width={logoMeta?.width ?? 279}
               height={logoMeta?.height ?? 80}
@@ -168,18 +200,18 @@ export default function App() {
             />
           </a>
 
-          {/* Zone 2: 4 Clean Single-Line Anchor Links */}
+          {/* Zone 2: Clean Single-Line Anchor Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#F6F1E7]/85"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#F6F1E7]/85"
           >
             {navLinks.map((link) => (
               <a
                 key={link.id}
-                href={`#${link.id}`}
+                href={link.id === 'photo-strips-modal' ? '#booth-photo-strips' : `#${link.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToTarget(link.id);
+                  handleNavClick(link.id);
                 }}
                 className="hover:text-[#C9A25B] hover:underline underline-offset-8 decoration-[#C9A25B] decoration-2 transition-colors whitespace-nowrap shrink-0"
               >
@@ -192,7 +224,11 @@ export default function App() {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => scrollToTarget('contact')}
+              data-track="header_book_now"
+              onClick={() => {
+                trackEvent('header_book_now');
+                scrollToTarget('contact');
+              }}
               className="px-4 py-2 text-xs sm:text-sm font-semibold bg-[#C9A25B] hover:bg-[#D7B36E] text-[#121212] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6F1E7]"
             >
               Book Now
@@ -219,10 +255,10 @@ export default function App() {
             {navLinks.map((link) => (
               <a
                 key={link.id}
-                href={`#${link.id}`}
+                href={link.id === 'photo-strips-modal' ? '#booth-photo-strips' : `#${link.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToTarget(link.id);
+                  handleNavClick(link.id);
                 }}
                 className="block py-2.5 px-3 rounded-lg text-sm font-medium text-[#F6F1E7] hover:bg-white/10 hover:text-[#C9A25B]"
               >
@@ -261,17 +297,33 @@ export default function App() {
           </div>
         </div>
 
-        {/* 3. Interactive Services Showcase */}
-        <ServicesSection onSelectService={handleSelectServiceForBooking} />
+        {/* 3. Uniform Multi-Column Booth Grid (Strip Photo Booth with 10-photo modal, 360°, Selfie, Magic Mirror, GIF, Light Painting, Word Cloud, HashTag, Digital Caricature) */}
+        <ServicesSection
+          onSelectService={handleSelectServiceForBooking}
+          onOpenStripModal={() => setStripModalOpen(true)}
+        />
 
-        {/* 4. Animated Unretouched Masonry Gallery & Lightbox */}
+        {/* 4. Interactive 10-Photo Strip Gallery Modal (Opens when clicking Strip Photo Booth) */}
+        <PhotoStripsGallery
+          isOpen={stripModalOpen}
+          onClose={() => setStripModalOpen(false)}
+          onSelectService={handleSelectServiceForBooking}
+        />
+
+        {/* 5. Animated Unretouched Masonry Event Gallery & Lightbox */}
         <MasonryGallery />
 
-        {/* 5. Why Choose Palvit Photobooth (4 Honest Benefit Blocks) */}
+        {/* 6. Instagram & Live Reels Integration with Tracking */}
+        <InstagramReelsSection onSelectService={handleSelectServiceForBooking} />
+
+        {/* 7. Why Choose Palvit Photobooth (4 Honest Benefit Blocks) */}
         <WhyChooseSection />
 
-        {/* 6. Booking Form + Prefilled WhatsApp & Direct Contact */}
-        <BookingSection preselectedService={selectedService} />
+        {/* 8. Booking Form + Prefilled WhatsApp & Direct Contact */}
+        <BookingSection
+          preselectedService={selectedService}
+          preselectedTimestamp={selectionTimestamp}
+        />
       </main>
 
       {/* Dark Charcoal Footer (Extra bottom padding on mobile clears floating WhatsApp CTA cleanly) */}
@@ -280,7 +332,7 @@ export default function App() {
           <div className="md:col-span-5 space-y-4">
             <div className="inline-flex items-center bg-[#F6F1E7] px-3 py-1.5 rounded-lg">
               <img
-                src={logoMeta?.webp640 ?? `/images/palvit/${BUSINESS_INFO.logoFile}`}
+                src={logoMeta?.webp640 ?? `/images/${BUSINESS_INFO.logoFile}`}
                 alt="Palvit Photobooth logo"
                 width={logoMeta?.width ?? 279}
                 height={logoMeta?.height ?? 80}
@@ -303,10 +355,10 @@ export default function App() {
               {navLinks.map((link) => (
                 <li key={link.id}>
                   <a
-                    href={`#${link.id}`}
+                    href={link.id === 'photo-strips-modal' ? '#booth-photo-strips' : `#${link.id}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToTarget(link.id);
+                      handleNavClick(link.id);
                     }}
                     className="hover:text-[#C9A25B] transition-colors"
                   >
@@ -316,9 +368,13 @@ export default function App() {
               ))}
               <li>
                 <a
-                  href={BUSINESS_INFO.instagramUrl}
+                  href={footerInstagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-track="footer_instagram_profile"
+                  onClick={() =>
+                    trackEvent('footer_instagram_click', { destination: footerInstagramUrl })
+                  }
                   className="inline-flex items-center gap-1.5 hover:text-[#C9A25B] transition-colors"
                 >
                   <Instagram className="w-3.5 h-3.5 text-[#C9A25B]" />
@@ -371,6 +427,10 @@ export default function App() {
         href={floatingWhatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
+        data-track="floating_mobile_whatsapp"
+        onClick={() =>
+          trackEvent('floating_whatsapp_click', { destination: 'whatsapp' })
+        }
         aria-label="Chat with Palvit Photobooth on WhatsApp"
         className="md:hidden fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#C9A25B] text-[#121212] text-xs font-semibold shadow-lg border border-[#121212]/15 active:scale-95 transition-transform whitespace-nowrap"
       >
