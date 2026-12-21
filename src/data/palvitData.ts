@@ -8,9 +8,15 @@ export interface ServiceItem {
   shortDescription: string;
   imageFile: string;
   directSrc?: string;
+  containPreview?: boolean;
   imageAlt: string;
   motionBadge?: string;
   hasStripGallery?: boolean;
+  badge?: string;
+  mediaType?: 'image' | 'video' | 'spotlight';
+  videoSrc?: string;
+  externalUrl?: string;
+  externalLabel?: string;
 }
 
 export type StripCategory =
@@ -32,12 +38,28 @@ export interface PhotoStripItem {
   alt: string;
 }
 
+export type GalleryCategory =
+  | 'AI Art & Branded Prints'
+  | 'Fridge Magnets'
+  | 'Instax Camera'
+  | 'Magnetic Strips'
+  | 'Printed Keepsakes & Stage'
+  | 'Weddings & Portraits';
+
 export interface GalleryPhoto {
   id: string;
   imageFile: string;
+  directSrc?: string;
+  mediaType?: 'image' | 'video';
+  videoSrc?: string;
   alt: string;
-  category: 'Printed Keepsakes & Stage' | 'Weddings & Portraits';
+  category: GalleryCategory;
   caption: string;
+  badge?: string;
+  isBrandedPrint?: boolean;
+  containFrame?: boolean;
+  width?: number;
+  height?: number;
 }
 
 export interface WhyChooseItem {
@@ -60,6 +82,8 @@ export const BUSINESS_INFO = {
   instagramUrl: 'https://instagram.com/palvit_photobooth?igshid=8bm5ny3sivsd',
   instagramReelUrl:
     'https://www.instagram.com/reel/DOIL9MTguWy/?igsh=MXZ0aGFpY2dvc2JhNQ==',
+  glambotReelUrl:
+    'https://www.instagram.com/reel/DWjcKRmgmvN/?avpt=MXM4dmcxaXQ4ZHkxaw==',
   address:
     'Nirvana Beyond by Diamond Nexus Properties, E-Wing, Flat No – 406, Kiwale Rd, Kiwale, Ravet, Pimpri-Chinchwad, Maharashtra 412101',
 };
@@ -71,6 +95,15 @@ export const MARQUEE_EVENTS = [
   'Sangeet',
   'Engagements',
   'Brand Activations',
+];
+
+export const TRUSTED_CLIENTS = [
+  'Tata Power',
+  'Max Life Insurance',
+  'Mahanagar Gas',
+  'Zee Marathi',
+  'Frames Production',
+  'Souvenir',
 ];
 
 /**
@@ -226,9 +259,9 @@ export const CUSTOM_STRIP_SPECS = [
 ];
 
 /**
- * Unified 9-booth column grid (3x3 desktop): Strip Photo Booth (with clickable 10-photo modal gallery),
- * 360° Photo Booth, Selfie Photo Booth, Magic Mirror, GIF Booth, Light Painting,
- * Word Cloud Photo Booth, HashTag Photo Booth, and Digital Caricature.
+ * Unified 10-booth column grid: Strip Photo Booth (with clickable 10-photo modal gallery),
+ * 360° Photo Booth, Selfie Photo Booth, Magic Mirror, AI Art / Digital Painting Booth,
+ * GIF Booth, Light Painting, Word Cloud Photo Booth, HashTag Photo Booth, and Digital Caricature.
  */
 export const SERVICES: ServiceItem[] = [
   {
@@ -335,6 +368,21 @@ export const SERVICES: ServiceItem[] = [
       'Custom HashTag Photo Booth prop signs kit for wedding, graduation, and brand activation social sharing',
   },
   {
+    id: 'ai-art-digital-painting',
+    anchorId: 'booth-ai-art',
+    name: 'AI Art / Digital Painting Booth',
+    bookingValue: 'AI Art / Digital Painting Booth',
+    category: 'interactive-craft',
+    categoryLabel: 'AI Art & Branded Prints',
+    shortDescription:
+      'Instant watercolor and smoke-art digital portraits printed inside custom-branded corporate, TV production, and milestone event frames.',
+    imageFile: 'ai-art-tata-power-christmas-2024.jpeg',
+    directSrc: '/images/ai-art-tata-power-christmas-2024.jpeg',
+    containPreview: true,
+    imageAlt:
+      'AI art watercolor smoke portrait photo booth branded print for Tata Power Christmas 2024 corporate event by Palvit Photobooth',
+  },
+  {
     id: 'digital-caricature',
     name: 'Digital Caricature',
     bookingValue: 'Digital Caricature',
@@ -345,6 +393,71 @@ export const SERVICES: ServiceItem[] = [
     imageFile: 'digital-caricature.jpg',
     imageAlt:
       'Live Digital Caricature artist drawing couple portraits on display monitor easel at wedding reception',
+  },
+  {
+    id: 'fridge-magnet-booth',
+    anchorId: 'booth-fridge-magnet',
+    name: 'Fridge Magnet Booth',
+    bookingValue: 'Fridge Magnet Booth',
+    category: 'photo-print',
+    categoryLabel: 'Photo & Print',
+    badge: 'NEW',
+    mediaType: 'video',
+    videoSrc: '/videos/fridge-magnet-booth-press.mp4',
+    shortDescription:
+      'Instant custom fridge magnet prints press-sealed live on site—durable souvenir keepsakes guests proudly take home from weddings and brand events.',
+    imageFile: 'fridge-magnet-booth-press.mp4',
+    imageAlt:
+      'Fridge Magnet Booth press machine sealing instant custom photo magnet keepsake at Palvit Photobooth event',
+  },
+  {
+    id: 'instax-camera-booth',
+    anchorId: 'booth-instax-camera',
+    name: 'Instax Camera Booth',
+    bookingValue: 'Instax Camera Booth',
+    category: 'photo-print',
+    categoryLabel: 'Photo & Print',
+    badge: 'WEDDING HIT',
+    mediaType: 'image',
+    shortDescription:
+      'Instant retro Polaroid and Instax prints styled with hanging display stands for weddings, VIP parties, and warm family celebrations.',
+    imageFile: 'instax-mini-9-camera.jpeg',
+    directSrc: '/images/instax-mini-9-camera.jpeg',
+    imageAlt:
+      'Blue Fujifilm Instax Mini 9 instant camera used by Palvit Photobooth for retro Polaroid prints at weddings and VIP events',
+  },
+  {
+    id: 'acrylic-magnetic-strip-booth',
+    anchorId: 'booth-acrylic-strips',
+    name: 'Acrylic Magnetic Strip Booth',
+    bookingValue: 'Acrylic Magnetic Strip Booth',
+    category: 'photo-print',
+    categoryLabel: 'Photo & Print',
+    badge: 'CORPORATE FAVORITE',
+    mediaType: 'video',
+    videoSrc: '/videos/acrylic-strip-godaddy-gather-up.mp4',
+    shortDescription:
+      'Thick, crystal-clear acrylic photo strips mounted with strong rear magnets and custom-branded for luxury weddings and corporate offsites.',
+    imageFile: 'acrylic-strip-godaddy-gather-up.mp4',
+    imageAlt:
+      'Custom-branded GoDaddy Gather UP acrylic magnetic photo strip printed by Palvit Photobooth in Mumbai, Pune and Goa',
+  },
+  {
+    id: 'glambot',
+    anchorId: 'booth-glambot',
+    name: 'Glambot',
+    bookingValue: 'Glambot',
+    category: 'motion-video',
+    categoryLabel: '360° & Motion',
+    badge: 'VIP EXPERIENCE',
+    mediaType: 'spotlight',
+    externalUrl: BUSINESS_INFO.glambotReelUrl,
+    externalLabel: 'Watch Glambot Reel on Instagram',
+    shortDescription:
+      'High-speed robotic cinema arm capturing dramatic red-carpet slow-motion glam portraits tailored for black-tie galas, sangeets, and VIP launches.',
+    imageFile: 'event-gallery-6.jpg',
+    imageAlt:
+      'Palvit Photobooth Glambot high-speed slow-motion robotic camera experience for VIP weddings and red-carpet galas in Mumbai',
   },
 ];
 
@@ -362,11 +475,238 @@ export const CUSTOM_BOOTH_REQUESTS = [
   'VR Games on Rent',
 ];
 
+export interface InstaxShowcaseItem {
+  id: string;
+  src: string;
+  title: string;
+  label: string;
+  alt: string;
+  contain?: boolean;
+  aspectClass: string;
+}
+
+export const INSTAX_SHOWCASE_ITEMS: InstaxShowcaseItem[] = [
+  {
+    id: 'instax-wedding-stand',
+    src: '/images/instax-wedding-display-stand.jpeg',
+    title: 'Wedding Hanging Display Stand',
+    label: 'Reception Feature',
+    alt: 'Wedding Instax hanging display stand decorated beside a large couple portrait with live guest instant prints',
+    aspectClass: 'aspect-[3/4]',
+  },
+  {
+    id: 'instax-event-collection',
+    src: '/images/instax-event-print-collection.jpeg',
+    title: 'Event Instant Print Collection',
+    label: 'Live Event Keepsakes',
+    alt: 'Collection of seven retro Instax and Polaroid instant prints captured at an upscale evening celebration by Palvit Photobooth',
+    contain: true,
+    aspectClass: 'aspect-[4/3]',
+  },
+  {
+    id: 'instax-mini-9',
+    src: '/images/instax-mini-9-camera.jpeg',
+    title: 'Instax Mini 9 Instant Camera',
+    label: 'Retro Analog Optics',
+    alt: 'Blue Fujifilm Instax Mini 9 instant camera ready for retro Polaroid photo moments at Mumbai and Pune celebrations',
+    aspectClass: 'aspect-[3/4]',
+  },
+  {
+    id: 'instax-keepsake-highlight',
+    src: '/images/instax-keepsake-highlight.jpeg',
+    title: 'Timeless Keepsake Print Highlight',
+    label: 'VIP Memory Frame',
+    alt: 'Minimalist warm-toned Polaroid instant print held in hand showcasing tactile keepsake quality for private milestones',
+    aspectClass: 'aspect-[3/4]',
+  },
+];
+
+export interface MagneticStripVideoItem {
+  id: string;
+  editionLabel: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  videoSrc: string;
+  alt: string;
+}
+
+export const MAGNETIC_STRIP_VIDEOS: MagneticStripVideoItem[] = [
+  {
+    id: 'acrylic-corporate-godaddy',
+    editionLabel: 'Corporate Edition',
+    badge: 'CORPORATE FAVORITE',
+    title: 'GoDaddy Gather UP',
+    subtitle:
+      'Thick crystal-clear acrylic strip with crisp event branding and dual flush-mount magnets engineered for corporate summits and offsites.',
+    videoSrc: '/videos/acrylic-strip-godaddy-gather-up.mp4',
+    alt: 'Corporate Edition GoDaddy Gather UP branded acrylic magnetic photo strip reel by Palvit Photobooth',
+  },
+  {
+    id: 'acrylic-wedding-shaam-shandaar',
+    editionLabel: 'Wedding Edition',
+    badge: 'WEDDING HIT',
+    title: 'Shaam Shandaar',
+    subtitle:
+      'Custom red floral wedding acrylic magnetic strip featuring couple date typography, glossy edge finish, and instant guest takeaway appeal.',
+    videoSrc: '/videos/acrylic-strip-shaam-shandaar.mp4',
+    alt: 'Wedding Edition Shaam Shandaar red floral acrylic magnetic photo strip reel by Palvit Photobooth',
+  },
+];
+
 /**
- * Animated Masonry Gallery renders the 13 unique unretouched celebration photos
- * (zero overlap with Hero, Services grid, or the 10-photo Strip Modal).
+ * Animated Masonry Gallery renders all 27 unique media items:
+ * 20 original celebration/AI Art photos + 1 Fridge Magnet video + 4 Instax photos + 2 Acrylic Magnetic Strip videos.
  */
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
+  {
+    id: 'fm1',
+    imageFile: 'fridge-magnet-booth-press.mp4',
+    mediaType: 'video',
+    videoSrc: '/videos/fridge-magnet-booth-press.mp4',
+    alt: 'Fridge Magnet Booth press machine sealing instant custom photo magnet keepsake for wedding and corporate guests',
+    category: 'Fridge Magnets',
+    badge: 'NEW',
+    caption: 'Instant Custom Fridge Magnet Prints · Live Press Demo',
+    width: 540,
+    height: 846,
+  },
+  {
+    id: 'ix1',
+    imageFile: 'instax-wedding-display-stand.jpeg',
+    directSrc: '/images/instax-wedding-display-stand.jpeg',
+    alt: 'Wedding Instax hanging display stand with couple portrait and live instant photo prints by Palvit Photobooth',
+    category: 'Instax Camera',
+    badge: 'WEDDING HIT',
+    caption: 'Wedding Instax Hanging Display Stand · Couple Feature',
+    width: 1200,
+    height: 1600,
+  },
+  {
+    id: 'ix2',
+    imageFile: 'instax-event-print-collection.jpeg',
+    directSrc: '/images/instax-event-print-collection.jpeg',
+    alt: 'Event Instax and Polaroid instant print collection showcase captured at VIP celebration in Mumbai',
+    category: 'Instax Camera',
+    caption: 'Event Instax / Polaroid Print Collection Showcase',
+    containFrame: true,
+    width: 1514,
+    height: 946,
+  },
+  {
+    id: 'ix3',
+    imageFile: 'instax-mini-9-camera.jpeg',
+    directSrc: '/images/instax-mini-9-camera.jpeg',
+    alt: 'Blue Instax Mini 9 instant camera close-up ready for retro wedding and party prints',
+    category: 'Instax Camera',
+    caption: 'Blue Instax Mini 9 Instant Camera Close-Up',
+    width: 864,
+    height: 1152,
+  },
+  {
+    id: 'ix4',
+    imageFile: 'instax-keepsake-highlight.jpeg',
+    directSrc: '/images/instax-keepsake-highlight.jpeg',
+    alt: 'Instax Polaroid keepsake highlight print showcasing tactile retro photo finish for private celebrations',
+    category: 'Instax Camera',
+    caption: 'Instax / Polaroid Keepsake Highlight Frame',
+    width: 867,
+    height: 1040,
+  },
+  {
+    id: 'ms1',
+    imageFile: 'acrylic-strip-godaddy-gather-up.mp4',
+    mediaType: 'video',
+    videoSrc: '/videos/acrylic-strip-godaddy-gather-up.mp4',
+    alt: 'Corporate Edition GoDaddy Gather UP branded acrylic magnetic photo strip by Palvit Photobooth',
+    category: 'Magnetic Strips',
+    badge: 'CORPORATE FAVORITE',
+    caption: 'Corporate Edition · GoDaddy Gather UP Acrylic Magnetic Strip',
+    width: 478,
+    height: 850,
+  },
+  {
+    id: 'ms2',
+    imageFile: 'acrylic-strip-shaam-shandaar.mp4',
+    mediaType: 'video',
+    videoSrc: '/videos/acrylic-strip-shaam-shandaar.mp4',
+    alt: 'Wedding Edition Shaam Shandaar red floral acrylic magnetic photo strip by Palvit Photobooth',
+    category: 'Magnetic Strips',
+    badge: 'WEDDING HIT',
+    caption: 'Wedding Edition · Shaam Shandaar Acrylic Magnetic Strip',
+    width: 576,
+    height: 1024,
+  },
+  {
+    id: 'ai1',
+    imageFile: 'ai-art-tata-power-christmas-2024.jpeg',
+    alt: 'AI art watercolor smoke photo booth branded print for Tata Power Christmas 2024 corporate event',
+    category: 'AI Art & Branded Prints',
+    caption: 'Tata Power · Christmas 2024 Corporate Print',
+    isBrandedPrint: true,
+    width: 1066,
+    height: 1600,
+  },
+  {
+    id: 'ai2',
+    imageFile: 'ai-art-max-life-goa-2023.jpeg',
+    alt: 'AI art digital painting photo booth print for Max Life Insurance Broca Goa Meet July 2023 corporate offsite',
+    category: 'AI Art & Branded Prints',
+    caption: 'Max Life Insurance · Broca Goa Meet 2023',
+    isBrandedPrint: true,
+    width: 853,
+    height: 1280,
+  },
+  {
+    id: 'ai3',
+    imageFile: 'ai-art-mahanagar-gas-30-years.jpeg',
+    alt: 'AI art watercolor smoke portrait branded print for Mahanagar Gas 30 Glorious Years corporate celebration',
+    category: 'AI Art & Branded Prints',
+    caption: 'Mahanagar Gas · 30 Glorious Years Print',
+    isBrandedPrint: true,
+    width: 853,
+    height: 1280,
+  },
+  {
+    id: 'ai4',
+    imageFile: 'ai-art-zee-marathi-frames-300.jpeg',
+    alt: 'AI art digital painting photo booth print for Zee Marathi and Frames Production 300 episodes celebration event',
+    category: 'AI Art & Branded Prints',
+    caption: 'Zee Marathi & Frames Production · 300 Episodes',
+    isBrandedPrint: true,
+    width: 853,
+    height: 1280,
+  },
+  {
+    id: 'ai5',
+    imageFile: 'ai-art-souvenir-pharma.jpeg',
+    alt: 'AI art watercolor portrait corporate branded print for Souvenir Pharma Dydronir and CER10-300 event',
+    category: 'AI Art & Branded Prints',
+    caption: 'Souvenir Pharma · Dydronir / CER10-300 Print',
+    isBrandedPrint: true,
+    width: 1066,
+    height: 1600,
+  },
+  {
+    id: 'ai6',
+    imageFile: 'ai-art-family-day-2023.jpeg',
+    alt: 'AI art watercolor smoke portrait photo booth print with custom carnival frame for Family Day 2023 corporate event',
+    category: 'AI Art & Branded Prints',
+    caption: 'Family Day 2023 · Custom Carnival Frame',
+    isBrandedPrint: true,
+    width: 1066,
+    height: 1600,
+  },
+  {
+    id: 'ai7',
+    imageFile: 'ai-art-raghav-5th-birthday-2025.jpeg',
+    alt: 'AI art watercolor portrait photo booth keepsake print for Raghav 5th birthday party celebration',
+    category: 'AI Art & Branded Prints',
+    caption: "Raghav's 5th Birthday · Custom Keepsake Print",
+    isBrandedPrint: true,
+    width: 1066,
+    height: 1600,
+  },
   {
     id: 'g1',
     imageFile: 'event-2.jpg',

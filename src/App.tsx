@@ -6,11 +6,14 @@ import { Instagram, Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-r
 import { BUSINESS_INFO, MARQUEE_EVENTS } from './data/palvitData';
 import { IMAGE_MANIFEST } from './data/imageManifest';
 import { HeroSection } from './components/HeroSection';
+import { TrustedClientsStrip } from './components/TrustedClientsStrip';
 import { ServicesSection } from './components/ServicesSection';
+import { FeaturedExperiencesSection } from './components/FeaturedExperiencesSection';
 import { PhotoStripsGallery } from './components/PhotoStripsGallery';
 import { MasonryGallery } from './components/MasonryGallery';
 import { InstagramReelsSection } from './components/InstagramReelsSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
+import { AboutSeoSection } from './components/AboutSeoSection';
 import { BookingSection } from './components/BookingSection';
 import { trackEvent, withUtmParams } from './utils/tracking';
 
@@ -134,6 +137,7 @@ export default function App() {
 
   const navLinks = [
     { label: 'Booths', id: 'services' },
+    { label: 'Featured', id: 'featured-experiences' },
     { label: 'Photo Strips', id: 'photo-strips-modal' },
     { label: 'Gallery', id: 'gallery' },
     { label: 'Reels', id: 'reels' },
@@ -297,29 +301,38 @@ export default function App() {
           </div>
         </div>
 
-        {/* 3. Uniform Multi-Column Booth Grid (Strip Photo Booth with 10-photo modal, 360°, Selfie, Magic Mirror, GIF, Light Painting, Word Cloud, HashTag, Digital Caricature) */}
+        {/* 2.5 Trusted Corporate & Event Clients Strip */}
+        <TrustedClientsStrip />
+
+        {/* 3. Uniform Multi-Column Booth Grid (All 14 Experiences including 4 New Additions) */}
         <ServicesSection
           onSelectService={handleSelectServiceForBooking}
           onOpenStripModal={() => setStripModalOpen(true)}
         />
 
-        {/* 4. Interactive 10-Photo Strip Gallery Modal (Opens when clicking Strip Photo Booth) */}
+        {/* 4. New Featured Experiences (Exact Sequence: Fridge Magnet -> Instax -> Acrylic Magnetic Strips -> Glambot) */}
+        <FeaturedExperiencesSection onSelectService={handleSelectServiceForBooking} />
+
+        {/* 4.5 Interactive 10-Photo Strip Gallery Modal (Opens when clicking Strip Photo Booth) */}
         <PhotoStripsGallery
           isOpen={stripModalOpen}
           onClose={() => setStripModalOpen(false)}
           onSelectService={handleSelectServiceForBooking}
         />
 
-        {/* 5. Animated Unretouched Masonry Event Gallery & Lightbox */}
+        {/* 5. Interactive Gallery (All 27 Media Items including Fridge Magnets, Instax Camera, Magnetic Strips & Glambot Spotlight) */}
         <MasonryGallery />
 
-        {/* 6. Instagram & Live Reels Integration with Tracking */}
+        {/* 6. Instagram & Live Reels Integration (Preserves both existing Instagram profile & reel links) */}
         <InstagramReelsSection onSelectService={handleSelectServiceForBooking} />
 
-        {/* 7. Why Choose Palvit Photobooth (4 Honest Benefit Blocks) */}
+        {/* 7. Why Choose Palvit Photobooth */}
         <WhyChooseSection />
 
-        {/* 8. Booking Form + Prefilled WhatsApp & Direct Contact */}
+        {/* 8. Local SEO / About Palvit Photobooth Highlight */}
+        <AboutSeoSection />
+
+        {/* 9. Booking Form + Prefilled WhatsApp & Direct Contact */}
         <BookingSection
           preselectedService={selectedService}
           preselectedTimestamp={selectionTimestamp}

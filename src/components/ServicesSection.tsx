@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Images, Sparkles } from 'lucide-react';
+import { ArrowRight, ExternalLink, Film, Images, Play, Sparkles } from 'lucide-react';
 import { SERVICES, type ServiceItem } from '../data/palvitData';
 import { PictureMedia } from './PictureMedia';
 import { trackEvent } from '../utils/tracking';
@@ -199,6 +199,85 @@ export function ServicesSection({
                         </span>
                       </div>
                     </button>
+                  ) : service.mediaType === 'video' && service.videoSrc ? (
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#121212] border-b border-[#E2D9C8] flex items-center justify-center">
+                      <video
+                        src={service.videoSrc}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        aria-label={service.imageAlt}
+                        className="h-full w-auto max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                      {service.badge && (
+                        <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#C9A25B] text-[#121212] text-[10px] font-bold tracking-[0.08em] uppercase shadow-sm">
+                          {service.badge}
+                        </span>
+                      )}
+                      <span className="pointer-events-none absolute bottom-3 right-3 px-2 py-1 rounded-md bg-[#121212]/80 backdrop-blur-sm border border-white/15 text-[#F6F1E7] text-[10px] font-medium inline-flex items-center gap-1">
+                        <Film className="w-3 h-3 text-[#C9A25B]" />
+                        <span>Live Clip</span>
+                      </span>
+                    </div>
+                  ) : service.mediaType === 'spotlight' && service.externalUrl ? (
+                    <a
+                      href={service.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={service.externalLabel || 'Watch Glambot Reel on Instagram'}
+                      className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#1C1813] via-[#121212] to-[#0B0A09] border-b border-[#C9A25B]/35 p-5 flex flex-col justify-between group/glam focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A25B]"
+                    >
+                      <div className="flex items-center justify-between">
+                        {service.badge && (
+                          <span className="px-2.5 py-1 rounded-md bg-[#C9A25B] text-[#121212] text-[10px] font-bold tracking-[0.08em] uppercase">
+                            {service.badge}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-medium uppercase tracking-widest text-[#C9A25B]">
+                          Instagram Reel
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-center justify-center my-auto text-center">
+                        <span className="w-12 h-12 rounded-full bg-[#C9A25B] text-[#121212] flex items-center justify-center shadow-lg transition-transform duration-300 group-hover/glam:scale-110">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </span>
+                        <span className="font-display text-xl font-semibold text-[#F6F1E7] mt-2.5">
+                          Red-Carpet Slow-Mo
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#C9A25B]">
+                        <span>Watch on Instagram</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </div>
+                    </a>
+                  ) : service.directSrc ? (
+                    <div
+                      className={`relative aspect-[4/3] w-full overflow-hidden border-b border-[#E2D9C8] ${
+                        service.containPreview
+                          ? 'bg-[#121212] p-3 flex items-center justify-center'
+                          : 'bg-[#181715]'
+                      }`}
+                    >
+                      <img
+                        src={service.directSrc}
+                        alt={service.imageAlt}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className={
+                          service.containPreview
+                            ? 'max-w-full max-h-full w-auto h-full object-contain rounded-sm shadow-md transition-transform duration-500 ease-out group-hover:scale-[1.03]'
+                            : 'w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]'
+                        }
+                      />
+                      {service.badge && (
+                        <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#C9A25B] text-[#121212] text-[10px] font-bold tracking-[0.08em] uppercase shadow-sm">
+                          {service.badge}
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#181715] border-b border-[#E2D9C8]">
                       <PictureMedia
@@ -271,6 +350,36 @@ export function ServicesSection({
                           onSelectService(service.bookingValue, 'quote-strip-photo-booth');
                         }}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#121212] hover:text-[#8A682C] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A25B] rounded"
+                      >
+                        <span>Request Quote</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  ) : service.externalUrl ? (
+                    <>
+                      <a
+                        href={service.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-track="service-glambot-reel"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121212] hover:bg-[#24211D] text-[#F6F1E7] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <Film className="w-3.5 h-3.5 text-[#C9A25B]" />
+                        <span>Watch Reel</span>
+                        <ExternalLink className="w-3 h-3 text-[#C9A25B]" />
+                      </a>
+                      <button
+                        type="button"
+                        data-track={`quote-${service.id}`}
+                        data-booth={service.bookingValue}
+                        onClick={() => {
+                          trackEvent('booth_quote_cta', {
+                            booth: service.bookingValue,
+                            label: `Request Quote for ${service.name}`,
+                          });
+                          onSelectService(service.bookingValue, `quote-${service.id}`);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#121212] group-hover:text-[#8A682C] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A25B] rounded"
                       >
                         <span>Request Quote</span>
                         <ArrowRight className="w-3.5 h-3.5" />

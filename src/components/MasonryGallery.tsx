@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
-import { GALLERY_PHOTOS, type GalleryPhoto } from '../data/palvitData';
+import { ChevronLeft, ChevronRight, Expand, ExternalLink, Film, Play, X } from 'lucide-react';
+import {
+  BUSINESS_INFO,
+  GALLERY_PHOTOS,
+  type GalleryCategory,
+  type GalleryPhoto,
+} from '../data/palvitData';
 import { IMAGE_MANIFEST } from '../data/imageManifest';
 import { PictureMedia } from './PictureMedia';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type GalleryFilter =
-  | 'All'
-  | 'Printed Keepsakes & Stage'
-  | 'Weddings & Portraits';
+type GalleryFilter = 'All' | GalleryCategory;
 
 export function MasonryGallery() {
   const [activeFilter, setActiveFilter] = useState<GalleryFilter>('All');
@@ -192,6 +194,10 @@ export function MasonryGallery() {
 
   const filterOptions: GalleryFilter[] = [
     'All',
+    'Fridge Magnets',
+    'Instax Camera',
+    'Magnetic Strips',
+    'AI Art & Branded Prints',
     'Printed Keepsakes & Stage',
     'Weddings & Portraits',
   ];
@@ -215,7 +221,7 @@ export function MasonryGallery() {
           </div>
 
           <p className="text-sm text-[#F6F1E7]/70 max-w-sm leading-relaxed">
-            Every frame appears in its natural portrait or landscape aspect ratio—click any photograph to inspect full screen.
+            Every frame and branded AI Art print appears uncropped in its natural portrait or landscape ratio—click any photograph to inspect full screen.
           </p>
         </div>
 
@@ -227,6 +233,10 @@ export function MasonryGallery() {
         >
           {filterOptions.map((cat) => {
             const active = activeFilter === cat;
+            const count =
+              cat === 'All'
+                ? GALLERY_PHOTOS.length
+                : GALLERY_PHOTOS.filter((p) => p.category === cat).length;
             return (
               <button
                 key={cat}
@@ -243,7 +253,7 @@ export function MasonryGallery() {
                     : 'bg-white/5 text-[#F6F1E7]/80 border-white/15 hover:border-[#C9A25B]/60 hover:text-[#F6F1E7]'
                 }`}
               >
-                {cat}
+                {cat} ({count})
               </button>
             );
           })}
@@ -270,14 +280,71 @@ export function MasonryGallery() {
                   onPointerLeave={resetCursorOrigin}
                   className="gallery-tile-reveal group relative block w-full text-left rounded-xl overflow-hidden border border-white/10 bg-[#1B1A18] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A25B]"
                 >
-                  <PictureMedia
-                    imageFile={photo.imageFile}
-                    alt={photo.alt}
-                    preserveNaturalAspect
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="w-full"
-                    imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.07]"
-                  />
+                  {photo.mediaType === 'video' && photo.videoSrc ? (
+                    <div className="relative aspect-[9/16] w-full bg-[#0E0D0B] overflow-hidden">
+                      <video
+                        src={photo.videoSrc}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        aria-label={photo.alt}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                      <span className="pointer-events-none absolute top-3 left-3 px-2 py-1 rounded-md bg-[#C9A25B] text-[#121212] text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1">
+                        <Film className="w-3 h-3" />
+                        <span>{photo.badge || 'VIDEO'}</span>
+                      </span>
+                    </div>
+                  ) : photo.isBrandedPrint ? (
+                    <div className="aspect-[2/3] w-full bg-[#1B1A18] p-2.5 sm:p-3 flex items-center justify-center">
+                      <img
+                        src={`/images/${photo.imageFile}`}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-contain rounded-sm transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  ) : photo.directSrc ? (
+                    <div
+                      className={`relative w-full overflow-hidden bg-[#1B1A18] ${
+                        photo.containFrame ? 'p-2.5 flex items-center justify-center' : ''
+                      }`}
+                    >
+                      <img
+                        src={photo.directSrc}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        loading="lazy"
+                        decoding="async"
+                        className={
+                          photo.containFrame
+                            ? 'w-full h-auto object-contain rounded-sm transition-transform duration-500 ease-out group-hover:scale-[1.03]'
+                            : 'w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]'
+                        }
+                      />
+                      {photo.badge && (
+                        <span className="pointer-events-none absolute top-3 left-3 px-2 py-1 rounded-md bg-[#C9A25B] text-[#121212] text-[10px] font-bold tracking-wider uppercase">
+                          {photo.badge}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <PictureMedia
+                      imageFile={photo.imageFile}
+                      alt={photo.alt}
+                      preserveNaturalAspect
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="w-full"
+                      imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                    />
+                  )}
 
                   {/* Subtle top-right expand affordance */}
                   <span
@@ -299,6 +366,35 @@ export function MasonryGallery() {
             </div>
           ))}
         </div>
+
+        {/* Glambot Gallery Spotlight Card */}
+        <article className="mt-12 rounded-2xl bg-gradient-to-r from-[#1D1913] via-[#151412] to-[#1D1913] border border-[#C9A25B]/40 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A25B]">
+              <span className="px-2 py-0.5 rounded bg-[#C9A25B] text-[#121212] text-[10px]">
+                VIP EXPERIENCE
+              </span>
+              <span>Glambot Reel Spotlight</span>
+            </div>
+            <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#F6F1E7]">
+              Glambot High-Speed Slow Motion
+            </h3>
+            <p className="text-sm text-[#F6F1E7]/75 leading-relaxed">
+              See dramatic red-carpet camera sweeps captured live by Palvit Photobooth on Instagram.
+            </p>
+          </div>
+          <a
+            href={BUSINESS_INFO.glambotReelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="gallery_glambot_reel_cta"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#C9A25B] hover:bg-[#D7B36E] text-[#121212] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            <Play className="w-4 h-4 fill-current" />
+            <span>Watch Glambot Reel on Instagram</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
+        </article>
       </div>
 
       {/* Keyboard & Swipe Accessible Lightbox */}
@@ -365,15 +461,30 @@ export function MasonryGallery() {
             </button>
 
             <div className="max-h-[72vh] max-w-full flex items-center justify-center overflow-hidden rounded-xl">
-              <img
-                key={activePhoto.id}
-                src={activeMeta ? activeMeta.original : `/images/${activePhoto.imageFile}`}
-                alt={activePhoto.alt}
-                width={activeMeta?.width}
-                height={activeMeta?.height}
-                referrerPolicy="no-referrer"
-                className="max-h-[72vh] w-auto max-w-full object-contain rounded-lg"
-              />
+              {activePhoto.mediaType === 'video' && activePhoto.videoSrc ? (
+                <video
+                  key={activePhoto.id}
+                  src={activePhoto.videoSrc}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  className="max-h-[72vh] w-auto max-w-full object-contain rounded-lg border border-white/15"
+                />
+              ) : (
+                <img
+                  key={activePhoto.id}
+                  src={
+                    activePhoto.directSrc ??
+                    (activeMeta ? activeMeta.original : `/images/${activePhoto.imageFile}`)
+                  }
+                  alt={activePhoto.alt}
+                  width={activeMeta?.width ?? activePhoto.width}
+                  height={activeMeta?.height ?? activePhoto.height}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[72vh] w-auto max-w-full object-contain rounded-lg"
+                />
+              )}
             </div>
 
             <button
